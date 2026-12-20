@@ -5,23 +5,25 @@ namespace ECommerce.Domain.Entities
 {
     public class Product
     {
-    public Guid Id { get; private set; }
-    public string Name { get; private set;} = null!;
-    public string? Description { get; private set; }
-    public string ArticleNumber { get; private set; } = null!;
-    public string ImageUrl { get; private set; } = null!;
-    public Money Price { get; private set; } = null!;
-    public int StockQuantity { get; private set;}
-    public bool IsActive { get; private set; }
-    public bool IsDeleted { get; private set; }
-    public Guid CategoryId { get; private set; }
-    public DateTime CreatedAt { get; private set; }
-    public DateTime? UpdatedAt { get; private set; }
-    public DateTime? DeletedAt { get; private set; }
+        private readonly List<ProductVariant> _variants = new();
+        public Guid Id { get; private set; }
+        public string Name { get; private set;} = null!;
+        public string? Description { get; private set; }
+        public string ArticleNumber { get; private set; } = null!;
+        public string ImageUrl { get; private set; } = null!;
+        public Money Price { get; private set; } = null!;
+        public int StockQuantity { get; private set;}
+        public bool IsActive { get; private set; }
+        public bool IsDeleted { get; private set; }
+        public Guid CategoryId { get; private set; }
+        public DateTime CreatedAt { get; private set; }
+        public DateTime? UpdatedAt { get; private set; }
+        public DateTime? DeletedAt { get; private set; }
+        public IReadOnlyCollection<ProductVariant> Variants => _variants.AsReadOnly();
 
-    private Product() { }
+        private Product() { }
 
-    public Product (Guid categoryId, string name, string? description, string articleNumber, string imageUrl, Money price, int stockQuantity)
+        public Product (Guid categoryId, string name, string? description, string articleNumber, string imageUrl, Money price, int stockQuantity)
         {
             var trimmedName = name.Trim();
             var trimmedArticleNumber = articleNumber.Trim();
@@ -135,6 +137,39 @@ namespace ECommerce.Domain.Entities
             IsDeleted = true;
             UpdatedAt = DateTime.UtcNow;
             DeletedAt = DateTime.UtcNow;
+        }
+
+        public ProductVariant AddVariant(
+            string sku,
+            string? size,
+            string? color,
+            Money price,
+            int stockQuantity
+        )
+        {
+            EnsureNotDeleted();
+
+            var variant = new ProductVariant(
+                Id,
+                sku,
+                size,
+                color,
+                price,
+                stockQuantity
+            );
+
+            var skuAlreadyExists = _variants.Any(existingVariant =>
+            string.Equals(existingVariant.Sku, variant.Sku, StringComparison.Ordinal));
+
+            if (skuAlreadyExists)
+            {
+                throw new DomainException($"A variant with SKU '{variant.Sku}' already exists");
+            }
+
+            _variants.Add(variant);
+            UpdatedAt = DateTime.UtcNow;
+
+            return variant;
         }
 
         public void ReduceStock(int quantity)
