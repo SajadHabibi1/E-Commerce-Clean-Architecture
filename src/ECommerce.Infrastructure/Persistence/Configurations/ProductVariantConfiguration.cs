@@ -10,6 +10,21 @@ namespace ECommerce.Infrastructure.Persistence.Configurations
         {
             builder.HasKey(v => v.Id);
 
+            builder.ToTable("ProductVariants");
+
+            builder.Property(v => v.Sku)
+            .IsRequired()
+            .HasMaxLength(64);
+
+            builder.HasIndex(v => v.Sku)
+            .IsUnique();
+
+            builder.Property(v => v.Size)
+            .HasMaxLength(20);
+
+            builder.Property(v =>v.Color)
+            .HasMaxLength(50);
+
             builder.OwnsOne(v => v.Price, price =>
             {
                 price.Property(m => m.Amount)
