@@ -95,7 +95,7 @@ namespace ECommerce.Domain.Entities
             }
         }
 
-        public void ChangePrice(Money price)
+        internal void ChangePrice(Money price)
         {
             var normalizedPrice = ValidateAndNormalizePrice(price);
 
@@ -103,7 +103,7 @@ namespace ECommerce.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public void IncreaseStock(int quantity)
+        internal void IncreaseStock(int quantity)
         {
             EnsurePositiveQuantity(quantity);
 
@@ -111,7 +111,7 @@ namespace ECommerce.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public void ReduceStock(int quantity)
+        internal void ReduceStock(int quantity)
         {
             EnsurePositiveQuantity(quantity);
 
@@ -127,7 +127,7 @@ namespace ECommerce.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public void Activate()
+        internal void Activate()
         {
             if (IsActive)
             {
@@ -138,7 +138,7 @@ namespace ECommerce.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
-        public void Deactivate()
+        internal void Deactivate()
         {
             if (!IsActive)
             {

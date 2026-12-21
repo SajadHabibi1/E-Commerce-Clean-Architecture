@@ -541,5 +541,52 @@ namespace ECommerce.Tests.Domain
 
             Assert.Empty(product.Variants);
         }
+
+        [Fact]
+        public void ReduceVariantStock_ShouldThrowException_WhenProductIsDeleted()
+        {
+            // Arrange
+            var product = new Product(
+                Guid.NewGuid(),
+                "Sneaker",
+                "Running shoe",
+                "ART-001",
+                "sneaker.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+
+            var variant = product.AddVariant("SNK-42-BLK", "42", "Black", new Money(1200m, "SEK"), 5);
+            product.SoftDelete();
+
+            // Act & Assert
+            Assert.Throws<DomainException>(() =>
+                product.ReduceVariantStock(variant.Id, 1));
+
+            Assert.Equal(5, variant.StockQuantity);
+        }
+
+        [Fact]
+        public void ReduceVariantStock_ShouldReduceStock_WhenProductIsNotDeleted()
+        {
+            // Arrange
+            var product = new Product(
+                Guid.NewGuid(),
+                "Sneaker",
+                "Running shoe",
+                "ART-001",
+                "sneaker.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+
+            var variant = product.AddVariant("SNK-42-BLK", "42", "Black", new Money(1200m, "SEK"), 5);
+
+            // Act
+            product.ReduceVariantStock(variant.Id, 2);
+
+            // Assert
+            Assert.Equal(3, variant.StockQuantity);
+        }
     }
 }

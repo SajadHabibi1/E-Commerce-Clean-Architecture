@@ -172,6 +172,28 @@ namespace ECommerce.Domain.Entities
             return variant;
         }
 
+        private ProductVariant GetVariant(Guid variantId)
+        {
+            var variant = _variants.FirstOrDefault(v => v.Id == variantId);
+
+            if (variant is null)
+            {
+                throw new DomainException("Product variant not found");
+            }
+
+            return variant;
+        }
+
+        public void ReduceVariantStock(Guid variantId, int quantity)
+        {
+            EnsureNotDeleted();
+
+            var variant = GetVariant(variantId);
+
+            variant.ReduceStock(quantity);
+            UpdatedAt = DateTime.UtcNow;
+        }
+
         public void ReduceStock(int quantity)
         {
             EnsureNotDeleted();
