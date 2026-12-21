@@ -474,5 +474,119 @@ namespace ECommerce.Tests.Domain
             Assert.Throws<DomainException>(() => product.ReduceStock(-1));
             Assert.Equal(10, product.StockQuantity);
         }
+
+        [Fact]
+        public void AddVariant_ShouldAddVariant_WhenDataIsValid()
+        {
+            // Arrange
+            var product = new Product(
+                Guid.NewGuid(),
+                "Sneaker",
+                "Running shoe",
+                "ART-001",
+                "sneaker.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+
+            // Act
+            product.AddVariant("SNK-42-BLK", "42", "Black", new Money(1200m, "SEK"), 5);
+
+            // Assert
+            Assert.Single(product.Variants);
+        }
+
+        [Fact]
+        public void AddVariant_ShouldThrowException_WhenSkuAlreadyExists()
+        {
+            // Arrange
+            var product = new Product(
+                Guid.NewGuid(),
+                "Sneaker",
+                "Running shoe",
+                "ART-001",
+                "sneaker.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+
+            product.AddVariant("abc", "42", "Black", new Money(1200m, "SEK"), 5);
+
+            // Act & Assert
+            Assert.Throws<DomainException>(() =>
+                product.AddVariant("ABC", "43", "White", new Money(1200m, "SEK"), 3));
+
+            Assert.Single(product.Variants);
+        }
+
+        [Fact]
+        public void AddVariant_ShouldThrowException_WhenProductIsDeleted()
+        {
+            // Arrange
+            var product = new Product(
+                Guid.NewGuid(),
+                "Sneaker",
+                "Running shoe",
+                "ART-001",
+                "sneaker.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+
+            product.SoftDelete();
+
+            // Act & Assert
+            Assert.Throws<DomainException>(() =>
+                product.AddVariant("SNK-42-BLK", "42", "Black", new Money(1200m, "SEK"), 5));
+
+            Assert.Empty(product.Variants);
+        }
+
+        [Fact]
+        public void ReduceVariantStock_ShouldThrowException_WhenProductIsDeleted()
+        {
+            // Arrange
+            var product = new Product(
+                Guid.NewGuid(),
+                "Sneaker",
+                "Running shoe",
+                "ART-001",
+                "sneaker.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+
+            var variant = product.AddVariant("SNK-42-BLK", "42", "Black", new Money(1200m, "SEK"), 5);
+            product.SoftDelete();
+
+            // Act & Assert
+            Assert.Throws<DomainException>(() =>
+                product.ReduceVariantStock(variant.Id, 1));
+
+            Assert.Equal(5, variant.StockQuantity);
+        }
+
+        [Fact]
+        public void ReduceVariantStock_ShouldReduceStock_WhenProductIsNotDeleted()
+        {
+            // Arrange
+            var product = new Product(
+                Guid.NewGuid(),
+                "Sneaker",
+                "Running shoe",
+                "ART-001",
+                "sneaker.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+
+            var variant = product.AddVariant("SNK-42-BLK", "42", "Black", new Money(1200m, "SEK"), 5);
+
+            // Act
+            product.ReduceVariantStock(variant.Id, 2);
+
+            // Assert
+            Assert.Equal(3, variant.StockQuantity);
+        }
     }
 }
