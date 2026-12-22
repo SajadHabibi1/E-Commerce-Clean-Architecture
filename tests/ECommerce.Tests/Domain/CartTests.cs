@@ -199,5 +199,45 @@ namespace ECommerce.Tests.Domain
             Assert.Throws<DomainException>(() =>
             cart.ChangeItemQuantity(item.Id, 0));
         }
+
+        [Fact]
+        public void AddItem_ShouldIncreaseQuantity_WhenSameVariantIsAddedTwice()
+        {
+            // Arrange
+            var cart = new Cart(Guid.NewGuid());
+            var productId = Guid.NewGuid();
+            var variantId = Guid.NewGuid();
+
+            var firstItem = new CartItem(cart.Id, productId, variantId, 1, 1000m);
+            var secondItem = new CartItem(cart.Id, productId, variantId, 2, 1000m);
+
+            // Act
+            cart.AddItem(firstItem);
+            cart.AddItem(secondItem);
+
+            // Assert
+            var item = Assert.Single(cart.CartItems);
+            Assert.Equal(3, item.Quantity);
+            Assert.Equal(3000m, cart.TotalAmount);
+        }
+
+        [Fact]
+        public void AddItem_ShouldAddSeparateItems_WhenVariantsAreDifferent()
+        {
+            // Arrange
+            var cart = new Cart(Guid.NewGuid());
+            var productId = Guid.NewGuid();
+
+            var firstItem = new CartItem(cart.Id, productId, Guid.NewGuid(), 1, 1000m);
+            var secondItem = new CartItem(cart.Id, productId, Guid.NewGuid(), 1, 1000m);
+
+            // Act
+            cart.AddItem(firstItem);
+            cart.AddItem(secondItem);
+
+            // Assert
+            Assert.Equal(2, cart.CartItems.Count);
+            Assert.Equal(2000m, cart.TotalAmount);
+        }
     }
 }
