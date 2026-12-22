@@ -45,6 +45,7 @@ namespace ECommerce.Tests.Infrastructure
             var cartItem = new CartItem(
                 cart.Id,
                 Guid.NewGuid(),
+                Guid.NewGuid(),
                 2,
                 1000m);
             cart.AddItem(cartItem);
@@ -86,6 +87,7 @@ namespace ECommerce.Tests.Infrastructure
             // Act
             var cartItem = new CartItem(
                 cart.Id,
+                Guid.NewGuid(),
                 Guid.NewGuid(),
                 3,
                 500m
