@@ -7,63 +7,63 @@ namespace ECommerce.Domain.Entities
         public Guid Id { get; private set; }
         public Guid OrderId { get; private set; }
         public Guid ProductId { get; private set; }
+        public Guid ProductVariantId { get; private set; }
         public string ProductName { get; private set; }
         public string ArticleNumber { get; private set; }
+        public string Sku { get; private set; }
+        public string? Size { get; private set; }
+        public string? Color { get; private set; }
         public int Quantity { get; private set; }
         public decimal UnitPrice { get; private set; }
         public decimal TotalPrice { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public DateTime? UpdatedAt { get; private set; }
 
-        public OrderItem(Guid orderId, Guid productId, string productName, string articleNumber, int quantity, decimal unitPrice)
+       public OrderItem(Guid orderId, Product product, ProductVariant variant, int quantity)
         {
-            var trimmedProductName = productName.Trim();
-            var trimmedArticleNumber = articleNumber.Trim();
-
-            EnsureValid(orderId, productId, trimmedProductName, trimmedArticleNumber, quantity, unitPrice);
+            EnsureValid(orderId, product, variant, quantity);
 
             Id = Guid.NewGuid();
             OrderId = orderId;
-            ProductId = productId;
-            ProductName = trimmedProductName;
-            ArticleNumber = trimmedArticleNumber;
+            ProductId = product.Id;
+            ProductVariantId = variant.Id;
+            ProductName = product.Name;
+            ArticleNumber = product.ArticleNumber;
+            Sku = variant.Sku;
+            Size = variant.Size;
+            Color = variant.Color;
             Quantity = quantity;
-            UnitPrice = unitPrice;
-            TotalPrice = quantity * unitPrice;
+            UnitPrice = variant.Price.Amount;
+            TotalPrice = quantity * UnitPrice;
             CreatedAt = DateTime.UtcNow;
             UpdatedAt = null;
         }
 
-        private static void EnsureValid(Guid orderId, Guid productId, string productName, string articleNumber, int quantity, decimal unitPrice)
+        private static void EnsureValid(Guid orderId, Product product, ProductVariant variant, int quantity)
         {
             if (orderId == Guid.Empty)
             {
                 throw new DomainException("OrderId is required");
             }
 
-            if (productId == Guid.Empty)
+            if (product is null)
             {
-                throw new DomainException("ProductId is required");
+                throw new DomainException("Product is required");
             }
 
-            if (string.IsNullOrWhiteSpace(productName))
+            if (variant is null)
             {
-                throw new DomainException("ProductName cannot be empty");
+                throw new DomainException("ProductVariant is required");
             }
             
-            if (string.IsNullOrWhiteSpace(articleNumber))
+            if (variant.ProductId != product.Id)
             {
-                throw new DomainException("ArticleNumber cannot be empty");
+                throw new DomainException("ProductVariant does not belong to the product");
             }
 
             if (quantity <= 0)
             {
                 throw new DomainException("Quantity must be greater than 0");
-            }
-
-            if (unitPrice <= 0)
-            {
-                throw new DomainException("UnitPrice must be greater than 0");
             }
         }
     }

@@ -123,15 +123,6 @@ namespace ECommerce.Tests.Domain
                 new Address("Storgatan 1", "Stockholm", "11122", "Sweden"),
                 new Address("Storgatan 1", "Stockholm", "11122", "Sweden")
             );
-            var orderItem = new OrderItem(
-                order.Id,
-                Guid.NewGuid(),
-                "Laptop",
-                "ART-123",
-                2,
-                1000m
-            );
-
             var product = new Product(
                 Guid.NewGuid(),
                 "Laptap",
@@ -141,6 +132,8 @@ namespace ECommerce.Tests.Domain
                 new Money(1000m ,"SEK"),
                 100
             );
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1000m, "SEK"), 10);
+            var orderItem = new OrderItem(order.Id, product, variant, 2);
 
             // Act
             order.AddOrderItem(orderItem, product);
@@ -194,23 +187,6 @@ namespace ECommerce.Tests.Domain
                 new Address("Storgatan 1", "Stockholm", "11122", "Sweden")
             );
 
-            var orderItem = new OrderItem(
-                order.Id,
-                Guid.NewGuid(),
-                "Laptop", 
-                "ART-123",
-                2,
-                1000m
-            );
-            var orderItem2 = new OrderItem(
-                order.Id,
-                Guid.NewGuid(),
-                "Mouse",
-                "ART-321",
-                1,
-                500m
-            );
-
             var product = new Product(
                 Guid.NewGuid(),
                 "Laptap",
@@ -230,6 +206,12 @@ namespace ECommerce.Tests.Domain
                 new Money(100m, "SEK"),
                 100
             );
+
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1000m, "SEK"), 10);
+            var variant2 = product2.AddVariant("MOU-BLK", null, "Black", new Money(500m, "SEK"), 10);
+            var orderItem = new OrderItem(order.Id, product, variant, 2);
+            var orderItem2 = new OrderItem(order.Id, product2, variant2, 1);
+
             // Act
             order.AddOrderItem(orderItem, product);
             order.AddOrderItem(orderItem2, product2);
@@ -485,7 +467,7 @@ namespace ECommerce.Tests.Domain
         }
 
         [Fact]
-        public void AddOrderItem_ShouldThrowProductOutOfStockException_WhenProductStockIsInsufficient()
+        public void AddOrderItem_ShouldThrowProductOutOfStockException_WhenVariantStockIsInsufficient()
         {
             // Arrange
             var customerId = Guid.NewGuid();
@@ -503,20 +485,17 @@ namespace ECommerce.Tests.Domain
                 "ART-001",
                 "latop.jpg",
                 new Money(1000m, "SEK"),
-                1
+                10
             );
-            var orderItem = new OrderItem(
-                order.Id,
-                product.Id,
-                "Laptop",
-                "ART-001",
-                3,
-                1000m
-            );
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1000m, "SEK"), 1);
+            var orderItem = new OrderItem(order.Id, product, variant, 3);
 
             // Act & Assert
             Assert.Throws<ProductOutOfStockException>(() =>
             order.AddOrderItem(orderItem, product));
+
+            Assert.Equal(1, variant.StockQuantity);
+            Assert.Empty(order.OrderItems);
         }
 
         [Fact]

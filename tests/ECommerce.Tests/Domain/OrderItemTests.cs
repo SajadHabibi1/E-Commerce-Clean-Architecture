@@ -1,226 +1,139 @@
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Exceptions;
+using ECommerce.Domain.ValueObjects;
 
 namespace ECommerce.Tests.Domain
 {
     public class OrderItemTests
     {
+        private static Product CreateProduct(string articleNumber = "ART-001")
+        {
+            return new Product(
+                Guid.NewGuid(),
+                "Laptop",
+                "Gaming laptop",
+                articleNumber,
+                "laptop.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+        }
+
         [Fact]
-        public void Constructor_ShouldCreateOrderItem_WhenDataIsValid()
+        public void Constructor_ShouldCopyProductAndVariantData_WhenDataIsValid()
         {
             // Arrange
             var orderId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var productName = "Laptop";
-            var articleNumber = "ART-001";
-            var quantity = 10;
-            var unitPrice = 1000m;
+            var product = CreateProduct();
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1200m, "SEK"), 5);
 
             // Act
-            var orderItem = new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-                
-            );
+            var orderItem = new OrderItem(orderId, product, variant, 2);
 
             // Assert
             Assert.Equal(orderId, orderItem.OrderId);
-            Assert.Equal(productId, orderItem.ProductId);
-            Assert.Equal(productName, orderItem.ProductName);
-            Assert.Equal(articleNumber, orderItem.ArticleNumber);
-            Assert.Equal(quantity, orderItem.Quantity);
-            Assert.Equal(unitPrice, orderItem.UnitPrice);
-            Assert.Equal(quantity * unitPrice, orderItem.TotalPrice);
+            Assert.Equal(product.Id, orderItem.ProductId);
+            Assert.Equal(variant.Id, orderItem.ProductVariantId);
+            Assert.Equal("Laptop", orderItem.ProductName);
+            Assert.Equal("ART-001", orderItem.ArticleNumber);
+            Assert.Equal("LAP-15-BLK", orderItem.Sku);
+            Assert.Equal("15", orderItem.Size);
+            Assert.Equal("Black", orderItem.Color);
+            Assert.Equal(2, orderItem.Quantity);
             Assert.NotEqual(default, orderItem.CreatedAt);
             Assert.Null(orderItem.UpdatedAt);
+        }
+
+        [Fact]
+        public void Constructor_ShouldUseVariantPrice_WhenCalculatingTotalPrice()
+        {
+            // Arrange
+            var product = CreateProduct();
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1200m, "SEK"), 5);
+
+            // Act
+            var orderItem = new OrderItem(Guid.NewGuid(), product, variant, 2);
+
+            // Assert
+            Assert.Equal(1200m, orderItem.UnitPrice);
+            Assert.Equal(2400m, orderItem.TotalPrice);
+        }
+
+        [Fact]
+        public void Constructor_ShouldAllowEmptySizeAndColor_WhenVariantHasNone()
+        {
+            // Arrange
+            var product = CreateProduct();
+            var variant = product.AddVariant("LAP-ONE", null, null, new Money(1200m, "SEK"), 5);
+
+            // Act
+            var orderItem = new OrderItem(Guid.NewGuid(), product, variant, 1);
+
+            // Assert
+            Assert.Null(orderItem.Size);
+            Assert.Null(orderItem.Color);
         }
 
         [Fact]
         public void Constructor_ShouldThrowException_WhenOrderIdIsEmpty()
         {
             // Arrange
-            var orderId = Guid.Empty;
-            var productId = Guid.NewGuid();
-            var productName = "Laptop";
-            var articleNumber = "ART-001";
-            var quantity = 10;
-            var unitPrice = 1000m;
+            var product = CreateProduct();
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1200m, "SEK"), 5);
 
             // Act & Assert
             Assert.Throws<DomainException>(() =>
-            new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-            ));
+            new OrderItem(Guid.Empty, product, variant, 1));
         }
 
         [Fact]
-        public void Constructor_ShouldThrowException_WhenProductIdIsEmpty()
+        public void Constructor_ShouldThrowException_WhenProductIsNull()
         {
             // Arrange
-            var orderId = Guid.NewGuid();
-            var productId = Guid.Empty;
-            var productName = "Laptop";
-            var articleNumber = "ART-001";
-            var quantity = 10;
-            var unitPrice = 1000m;
+            var product = CreateProduct();
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1200m, "SEK"), 5);
 
             // Act & Assert
             Assert.Throws<DomainException>(() =>
-            new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-            ));
+            new OrderItem(Guid.NewGuid(), null!, variant, 1));
         }
 
         [Fact]
-        public void Constructor_ShouldThrowException_WhenProductNameIsEmpty()
+        public void Constructor_ShouldThrowException_WhenVariantIsNull()
         {
             // Arrange
-            var orderId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var productName = "";
-            var articleNumber = "ART-001";
-            var quantity = 10;
-            var unitPrice = 1000m;
+            var product = CreateProduct();
 
             // Act & Assert
             Assert.Throws<DomainException>(() =>
-            new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-            ));
+            new OrderItem(Guid.NewGuid(), product, null!, 1));
         }
 
         [Fact]
-        public void Constructor_ShouldThrowException_WhenArticleNumberIsEmpty()
+        public void Constructor_ShouldThrowException_WhenVariantBelongsToAnotherProduct()
         {
             // Arrange
-            var orderId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var productName = "Laptop";
-            var articleNumber = "";
-            var quantity = 10;
-            var unitPrice = 1000;
+            var laptop = CreateProduct("ART-001");
+            var mouse = CreateProduct("ART-002");
+            var mouseVariant = mouse.AddVariant("MOU-BLK", null, "Black", new Money(500m, "SEK"), 5);
 
             // Act & Assert
             Assert.Throws<DomainException>(() =>
-            new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-            ));
+            new OrderItem(Guid.NewGuid(), laptop, mouseVariant, 1));
         }
 
-        [Fact]
-        public void Constructor_ShouldThrowException_WhenQuantityIsZero()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-10)]
+        public void Constructor_ShouldThrowException_WhenQuantityIsZeroOrNegative(int quantity)
         {
-            // Arrange 
-            var orderId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var productName = "Laptop";
-            var articleNumber = "ART-001";
-            var quantity = 0;
-            var unitPrice = 1000m;
+            // Arrange
+            var product = CreateProduct();
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1200m, "SEK"), 5);
 
             // Act & Assert
             Assert.Throws<DomainException>(() =>
-            new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-            ));
-        }
-
-        [Fact]
-        public void Constructor_ShouldThrowException_WhenQuantityIsNegative()
-        {
-            // Arrange 
-            var orderId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var productName = "Laptop";
-            var articleNumber = "ART-001";
-            var quantity = -10;
-            var unitPrice = 1000m;
-
-            // Act & Assert
-            Assert.Throws<DomainException>(() => 
-            new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-            ));
-        }
-
-        [Fact]
-        public void Constructor_ShouldThrowException_WhenUnitPriceIsZero()
-        {
-            // Arrange 
-            var orderId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var productName = "Laptop";
-            var articleNumber = "ART-001";
-            var quantity = 10;
-            var unitPrice = 0;
-
-            // Act & Assert
-            Assert.Throws<DomainException>(() => 
-            new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-            ));
-        }
-
-        [Fact]
-        public void Constructor_ShouldThrowException_WhenUnitPriceIsNegative()
-        {
-            // Arrange 
-            var orderId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var productName = "Laptop";
-            var articleNumber = "ART-001";
-            var quantity = 10;
-            var unitPrice = -1000m;
-
-            // Act & Assert
-            Assert.Throws<DomainException>(() => 
-            new OrderItem(
-                orderId,
-                productId,
-                productName,
-                articleNumber,
-                quantity,
-                unitPrice
-            ));
+            new OrderItem(Guid.NewGuid(), product, variant, quantity));
         }
     }
 }
