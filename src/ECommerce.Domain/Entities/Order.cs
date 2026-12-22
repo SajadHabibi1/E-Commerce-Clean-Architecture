@@ -16,7 +16,8 @@ namespace ECommerce.Domain.Entities
         public Address BillingAddress { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public DateTime? UpdatedAt { get; private set; }
-        public List<OrderItem> OrderItems { get; private set; } = new();
+        private readonly List<OrderItem> _orderItems = new();
+        public IReadOnlyList<OrderItem> OrderItems => _orderItems.AsReadOnly();
 
         public Order (Guid customerId, string orderNumber, Address shippingAddress, Address billingAddress)
         {
@@ -65,14 +66,14 @@ namespace ECommerce.Domain.Entities
             }
 
             product.ReduceVariantStock(item.ProductVariantId, item.Quantity);
-            OrderItems.Add(item);
+            _orderItems.Add(item);
             CalculateTotalAmount();
             UpdatedAt = DateTime.UtcNow;
         }  
 
         private void CalculateTotalAmount()
         {
-            TotalAmount = OrderItems.Sum(item => item.TotalPrice);
+            TotalAmount = _orderItems.Sum(item => item.TotalPrice);
         }
 
         public void MarkAsPaid()
