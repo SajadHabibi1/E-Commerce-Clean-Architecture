@@ -467,7 +467,7 @@ namespace ECommerce.Tests.Domain
         }
 
         [Fact]
-        public void AddOrderItem_ShouldThrowProductOutOfStockException_WhenProductStockIsInsufficient()
+        public void AddOrderItem_ShouldThrowProductOutOfStockException_WhenVariantStockIsInsufficient()
         {
             // Arrange
             var customerId = Guid.NewGuid();
@@ -485,14 +485,17 @@ namespace ECommerce.Tests.Domain
                 "ART-001",
                 "latop.jpg",
                 new Money(1000m, "SEK"),
-                1
+                10
             );
-            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1000m, "SEK"), 10);
+            var variant = product.AddVariant("LAP-15-BLK", "15", "Black", new Money(1000m, "SEK"), 1);
             var orderItem = new OrderItem(order.Id, product, variant, 3);
 
             // Act & Assert
             Assert.Throws<ProductOutOfStockException>(() =>
             order.AddOrderItem(orderItem, product));
+
+            Assert.Equal(1, variant.StockQuantity);
+            Assert.Empty(order.OrderItems);
         }
 
         [Fact]

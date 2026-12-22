@@ -64,7 +64,7 @@ namespace ECommerce.Domain.Entities
                 throw new DomainException("OrderItem cannot be null");
             }
 
-            product.ReduceStock(item.Quantity);
+            product.ReduceVariantStock(item.ProductVariantId, item.Quantity);
             OrderItems.Add(item);
             CalculateTotalAmount();
             UpdatedAt = DateTime.UtcNow;
