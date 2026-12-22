@@ -29,6 +29,18 @@ namespace ECommerce.Application.Commands
                     return Result<Guid>.NotFound("Product not found");
                 }
 
+                var variant = product.Variants.FirstOrDefault(v => v.Id == cmd.ProductVariantId);
+
+                if (variant is null)
+                {
+                    return Result<Guid>.NotFound("ProductVariant not found");
+                }
+
+                if (!variant.IsActive)
+                {
+                    return Result<Guid>.Failure("Product variant is not available");
+                }
+
                 var cart = await _cartRepository.GetByCustomerIdAsync(cmd.CustomerId, ct);
 
                 var isNewCart = cart is null;
@@ -41,8 +53,9 @@ namespace ECommerce.Application.Commands
                 var cartItem = new CartItem(
                     cart.Id,
                     cmd.ProductId,
+                    cmd.ProductVariantId,
                     cmd.Quantity,
-                    product.Price.Amount
+                    variant.Price.Amount
                 );
                 cart.AddItem(cartItem);
 

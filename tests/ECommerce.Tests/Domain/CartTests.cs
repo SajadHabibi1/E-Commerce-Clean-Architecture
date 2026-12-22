@@ -47,6 +47,7 @@ namespace ECommerce.Tests.Domain
             var item = new CartItem(
                 cart.Id,
                 Guid.NewGuid(),
+                Guid.NewGuid(),
                 10,
                 1000
             );
@@ -89,6 +90,7 @@ namespace ECommerce.Tests.Domain
             var item = new CartItem(
                 cart.Id,
                 Guid.NewGuid(),
+                Guid.NewGuid(),
                 10,
                 1000
             );
@@ -128,6 +130,7 @@ namespace ECommerce.Tests.Domain
             var item = new CartItem(
                 cart.Id,
                 Guid.NewGuid(),
+                Guid.NewGuid(),
                 10,
                 1000
             );
@@ -150,6 +153,7 @@ namespace ECommerce.Tests.Domain
 
             var item = new CartItem(
                 cart.Id,
+                Guid.NewGuid(),
                 Guid.NewGuid(),
                 10,
                 1000
@@ -184,6 +188,7 @@ namespace ECommerce.Tests.Domain
 
             var item = new CartItem(
                 cart.Id,
+                Guid.NewGuid(),
                 Guid.NewGuid(),
                 10,
                 1000

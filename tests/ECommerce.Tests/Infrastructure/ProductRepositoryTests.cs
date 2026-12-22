@@ -192,5 +192,39 @@ namespace ECommerce.Tests.Infrastructure
             Assert.Equal(10, updatedProduct.StockQuantity);
             Assert.NotNull(updatedProduct.UpdatedAt);
         }
+
+        [Fact]
+        public async Task GetByIdAsync_ShouldLoadVariants_WhenProductHasVariants()
+        {
+            // Arrange
+            var options = new DbContextOptionsBuilder<ECommerceDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+            var product = new Product(
+                Guid.NewGuid(),
+                "Sneaker",
+                "Running shoe",
+                "ART-001",
+                "sneaker.jpg",
+                new Money(1000m, "SEK"),
+                10
+            );
+            product.AddVariant("SNK-42-BLK", "42", "Black", new Money(1200m, "SEK"), 5);
+
+            using (var saveContext = new ECommerceDbContext(options))
+            {
+                await new ProductRepository(saveContext).AddAsync(product);
+            }
+
+            // Act
+            using var readContext = new ECommerceDbContext(options);
+            var result = await new ProductRepository(readContext).GetByIdAsync(product.Id);
+
+            // Assert
+            Assert.NotNull(result);
+            var variant = Assert.Single(result.Variants);
+            Assert.Equal("SNK-42-BLK", variant.Sku);
+        }
     }
 }

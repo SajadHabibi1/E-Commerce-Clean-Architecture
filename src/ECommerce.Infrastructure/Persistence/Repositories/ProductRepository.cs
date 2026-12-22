@@ -16,12 +16,14 @@ namespace ECommerce.Infrastructure.Persistence.Repositories
         public async Task<Product?> GetByIdAsync(Guid id, CancellationToken ct = default)
         {
             return await _context.Products
+            .Include(p => p.Variants)
             .FirstOrDefaultAsync(p => p.Id == id, ct);
         }
 
         public async Task<IReadOnlyList<Product>> GetAllAsync(CancellationToken ct = default)
         {
             return await _context.Products
+            .Include(p => p.Variants)
             .ToListAsync(ct);
         }
 

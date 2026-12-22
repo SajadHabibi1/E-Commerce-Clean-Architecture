@@ -32,6 +32,7 @@ namespace ECommerce.Api.Endpoints
             var cmd = new AddItemToCartCommand(
                 customerId,
                 request.ProductId,
+                request.ProductVariantId,
                 request.Quantity
             );
 

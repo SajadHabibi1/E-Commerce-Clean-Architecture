@@ -42,6 +42,7 @@ namespace ECommerce.Tests.Application.Carts
             var cartItem = new CartItem(
                 cart.Id,
                 Guid.NewGuid(),
+                Guid.NewGuid(),
                 2,
                 1000m
             );

@@ -7,16 +7,18 @@ namespace ECommerce.Domain.Entities
         public Guid Id { get; private set; }
         public Guid CartId { get; private set; }
         public Guid ProductId { get; private set; }
+        public Guid ProductVariantId { get; private set; }
         public int Quantity { get; private set; }
         public decimal UnitPrice { get; private set; }
         public DateTime CreatedAt { get; private set; }
         public DateTime? UpdatedAt { get; private set; }
 
-        public CartItem (Guid cartId, Guid productId, int quantity, decimal unitPrice)
+        public CartItem (Guid cartId, Guid productId, Guid productVariantId, int quantity, decimal unitPrice)
         {
             Id = Guid.NewGuid();
             CartId = cartId;
             ProductId = productId;
+            ProductVariantId = productVariantId;
             Quantity = quantity;
             UnitPrice = unitPrice;
             CreatedAt = DateTime.UtcNow;
@@ -35,6 +37,11 @@ namespace ECommerce.Domain.Entities
             if (ProductId == Guid.Empty)
             {
                 throw new DomainException("ProductId is required");
+            }
+
+            if (ProductVariantId == Guid.Empty)
+            {
+                throw new DomainException("ProductVariantId is required");
             }
 
             if (Quantity <= 0)

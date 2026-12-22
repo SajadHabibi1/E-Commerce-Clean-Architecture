@@ -5,12 +5,24 @@ namespace ECommerce.Tests.Domain
 {
     public class CartItemTests
     {
+        private static CartItem CreateCartItem(int quantity = 10, decimal unitPrice = 1000m)
+        {
+            return new CartItem(
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                quantity,
+                unitPrice
+            );
+        }
+
         [Fact]
         public void Constructor_ShouldCreateCartItem_WhenDataIsValid()
         {
             // Arrange
             var cartId = Guid.NewGuid();
             var productId = Guid.NewGuid();
+            var productVariantId = Guid.NewGuid();
             var quantity = 10;
             var unitPrice = 1000m;
 
@@ -18,6 +30,7 @@ namespace ECommerce.Tests.Domain
             var cartItem = new CartItem(
                 cartId,
                 productId,
+                productVariantId,
                 quantity,
                 unitPrice
             );
@@ -25,6 +38,7 @@ namespace ECommerce.Tests.Domain
             // Assert
             Assert.Equal(cartId, cartItem.CartId);
             Assert.Equal(productId, cartItem.ProductId);
+            Assert.Equal(productVariantId, cartItem.ProductVariantId);
             Assert.Equal(quantity, cartItem.Quantity);
             Assert.Equal(unitPrice, cartItem.UnitPrice);
             Assert.NotEqual(default, cartItem.CreatedAt);
@@ -34,129 +48,70 @@ namespace ECommerce.Tests.Domain
         [Fact]
         public void Constructor_ShouldThrowException_WhenCartIdIsEmpty()
         {
-            // Arrange
-            var cartId = Guid.Empty;
-            var productId = Guid.NewGuid();
-            var quantity = 10;
-            var unitPrice = 1000m;
-
             // Act & Assert
             Assert.Throws<DomainException>(() =>
             new CartItem(
-                cartId,
-                productId,
-                quantity,
-                unitPrice
+                Guid.Empty,
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                10,
+                1000m
             ));
         }
 
         [Fact]
         public void Constructor_ShouldThrowException_WhenProductIdIsEmpty()
         {
-            // Arrange
-            var cartId = Guid.NewGuid();
-            var productId = Guid.Empty;
-            var quantity = 10;
-            var unitPrice = 1000m;
-
             // Act & Assert
             Assert.Throws<DomainException>(() =>
             new CartItem(
-                cartId,
-                productId,
-                quantity,
-                unitPrice
+                Guid.NewGuid(),
+                Guid.Empty,
+                Guid.NewGuid(),
+                10,
+                1000m
             ));
         }
 
         [Fact]
-        public void Constructor_ShouldThrowException_WhenQuantityIsZero()
+        public void Constructor_ShouldThrowException_WhenProductVariantIsEmpty()
         {
-            // Arrange
-            var cartId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var quantity = 0;
-            var unitPrice = 1000m;
-
             // Act & Assert
             Assert.Throws<DomainException>(() =>
             new CartItem(
-                cartId,
-                productId,
-                quantity,
-                unitPrice
+                Guid.NewGuid(),
+                Guid.NewGuid(),
+                Guid.Empty,
+                10,
+                1000
             ));
         }
 
-        [Fact]
-        public void Constructor_ShouldThrowException_WhenQuantityIsNegative()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-10)]
+        public void Constructor_ShouldThrowException_WhenQuantityIsZeroOrNegative(int quantity)
         {
-            // Arrange
-            var cartId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var quantity = -10;
-            var unitPrice = 1000m;
-
             // Act & Assert
             Assert.Throws<DomainException>(() =>
-            new CartItem(
-                cartId,
-                productId,
-                quantity,
-                unitPrice
-            ));
+            CreateCartItem(quantity: quantity));
         }
 
-        [Fact]
-        public void Constructor_ShouldThrowException_WhenUnitPriceIsZero()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1000)]
+        public void Constructor_ShouldThrowException_WhenUnitPriceIsZeroOrNegative(int unitPrice)
         {
-            // Arrange
-            var cartId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var quantity = 10;
-            var unitPrice = 0m;
-
             // Act & Assert
             Assert.Throws<DomainException>(() =>
-            new CartItem(
-                cartId,
-                productId,
-                quantity,
-                unitPrice
-            ));
-        }
-
-        [Fact]
-        public void Constructor_ShouldThrowException_WhenUnitPriceIsNegative()
-        {
-            // Arrange
-            var cartId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var quantity = 10;
-            var unitPrice = -1000m;
-
-            // Act & Assert
-            Assert.Throws<DomainException>(() =>
-            new CartItem(
-                cartId,
-                productId,
-                quantity,
-                unitPrice
-            ));
+            CreateCartItem(unitPrice: unitPrice));
         }
 
         [Fact]
         public void ChangeQuantity_ShouldUpdateQuantity_WhenQuantityIsValid()
         {
             // Arrange
-            var cartId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var cartItem = new CartItem(
-                cartId,
-                productId,
-                10,
-                1000m
-            );
+            var cartItem = CreateCartItem();
 
             // Act
             cartItem.ChangeQuantity(5);
@@ -166,42 +121,18 @@ namespace ECommerce.Tests.Domain
             Assert.NotNull(cartItem.UpdatedAt);
         }
 
-        [Fact]
-        public void ChangeQuantity_ShouldThrowException_WhenQuantityIsZero()
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-10)]
+        public void ChangeQuantity_ShouldThrowException_WhenQuantityIsZeroOrNegative(int quantity)
         {
             // Arrange
-            var cartId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var cartItem = new CartItem(
-                cartId,
-                productId,
-                10,
-                1000m
-            );
+            var cartItem = CreateCartItem();
 
             // Act & Assert
             Assert.Throws<DomainException>(() =>
-            cartItem.ChangeQuantity(0)
-            );    
-        }
-
-        [Fact]
-        public void ChangeQuantity_ShouldThrowException_WhenQuantityIsNegative()
-        {
-            // Arrange
-            var cartId = Guid.NewGuid();
-            var productId = Guid.NewGuid();
-            var cartItem = new CartItem(
-                cartId,
-                productId,
-                10,
-                1000m
+            cartItem.ChangeQuantity(quantity)
             );
-
-            // Act & Assert
-            Assert.Throws<DomainException>(() =>
-            cartItem.ChangeQuantity(-10)
-            );    
         }
     }
 }
