@@ -42,7 +42,17 @@ namespace ECommerce.Domain.Entities
                 throw new DomainException("CartItem cannot be null");
             }
 
-            _cartItems.Add(item);
+            var existingItem = _cartItems.FirstOrDefault(i => i.ProductVariantId == item.ProductVariantId);
+
+            if (existingItem is not null)
+            {
+                existingItem.ChangeQuantity(existingItem.Quantity + item.Quantity);
+            }
+            else
+            {
+                _cartItems.Add(item);
+            }
+
             CalculateAmount();
             UpdatedAt = DateTime.UtcNow;
         }
