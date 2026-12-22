@@ -239,5 +239,38 @@ namespace ECommerce.Tests.Domain
             Assert.Equal(2, cart.CartItems.Count);
             Assert.Equal(2000m, cart.TotalAmount);
         }
+
+        [Fact]
+        public void Clear_ShouldRemoveAllItems_WhenCartHasItems()
+        {
+            // Arrange
+            var cart = new Cart(Guid.NewGuid());
+            var productId = Guid.NewGuid();
+
+            cart.AddItem(new CartItem(cart.Id, productId, Guid.NewGuid(), 1, 1000m));
+            cart.AddItem(new CartItem(cart.Id, productId, Guid.NewGuid(), 2, 500m));
+
+            // Act
+            cart.Clear();
+
+            // Assert
+            Assert.Empty(cart.CartItems);
+            Assert.Equal(0m, cart.TotalAmount);
+            Assert.NotNull(cart.UpdatedAt);
+        }
+
+        [Fact]
+        public void Clear_ShouldNotThrow_WhenCartIsAlreadyEmpty()
+        {
+            // Arrange
+            var cart = new Cart(Guid.NewGuid());
+
+            // Act
+            cart.Clear();
+
+            // Assert
+            Assert.Empty(cart.CartItems);
+            Assert.Equal(0m, cart.TotalAmount);
+        }
     }
 }
