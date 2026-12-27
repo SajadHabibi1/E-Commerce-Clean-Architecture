@@ -71,6 +71,13 @@ namespace ECommerce.Domain.Entities
             UpdatedAt = DateTime.UtcNow;
         }
 
+        public void Clear()
+        {
+            _cartItems.Clear();
+            CalculateAmount();
+            UpdatedAt = DateTime.UtcNow;
+        }
+
         public void ChangeItemQuantity(Guid cartItemId, int quantity)
         {
             var item = _cartItems.FirstOrDefault(i => i.Id == cartItemId);
