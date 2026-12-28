@@ -8,17 +8,18 @@ namespace ECommerce.Domain.Entities
     {
         public Guid Id { get; private set; }
         public Guid CustomerId { get; private set; }
-        public string OrderNumber { get; private set; }
+        public string OrderNumber { get; private set; } = null!;
         public OrderStatus Status { get; private set; }
         public decimal TotalAmount { get; private set; }
         public PaymentStatus PaymentStatus { get; private set; }
-        public Address ShippingAddress { get; private set; }
-        public Address BillingAddress { get; private set; }
+        public Address ShippingAddress { get; private set; } = null!;
+        public Address BillingAddress { get; private set; } = null!;
         public DateTime CreatedAt { get; private set; }
         public DateTime? UpdatedAt { get; private set; }
         private readonly List<OrderItem> _orderItems = new();
         public IReadOnlyList<OrderItem> OrderItems => _orderItems.AsReadOnly();
 
+        private Order() { }
         public Order (Guid customerId, string orderNumber, Address shippingAddress, Address billingAddress)
         {
             Id = Guid.NewGuid();
