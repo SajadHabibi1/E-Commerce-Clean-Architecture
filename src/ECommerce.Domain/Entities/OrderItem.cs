@@ -8,9 +8,9 @@ namespace ECommerce.Domain.Entities
         public Guid OrderId { get; private set; }
         public Guid ProductId { get; private set; }
         public Guid ProductVariantId { get; private set; }
-        public string ProductName { get; private set; }
-        public string ArticleNumber { get; private set; }
-        public string Sku { get; private set; }
+        public string ProductName { get; private set; } = null!;
+        public string ArticleNumber { get; private set; } = null!;
+        public string Sku { get; private set; } = null!;
         public string? Size { get; private set; }
         public string? Color { get; private set; }
         public int Quantity { get; private set; }
@@ -19,6 +19,7 @@ namespace ECommerce.Domain.Entities
         public DateTime CreatedAt { get; private set; }
         public DateTime? UpdatedAt { get; private set; }
 
+        private OrderItem() { }
        public OrderItem(Guid orderId, Product product, ProductVariant variant, int quantity)
         {
             EnsureValid(orderId, product, variant, quantity);
